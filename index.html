@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyFlow | Premium Weather Dashboard</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description"
+        content="SkyFlow is a premium glassmorphic weather dashboard application providing real-time weather details, 5-day forecasts, and interactive charts.">
+    <meta name="keywords"
+        content="weather, weather forecast, glassmorphism, weather dashboard, skyflow, open-meteo, PWA">
+
+    <!-- PWA & Mobile Optimization -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Leaflet CSS for Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Ambient Background Blobs -->
+    <div class="bg-blur-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+
+        <!-- Top Navigation Header -->
+        <header class="main-header glass-card">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fa-solid fa-cloud-sun-rain logo-icon"></i>
+                    <span class="logo-text">Sky<span class="logo-flow">Flow</span></span>
+                </div>
+            </div>
+
+            <div class="header-center">
+                <div id="live-clock" class="digital-clock">
+                    <div id="clock-time">12:00:00 PM</div>
+                    <div id="clock-date">Wednesday, Jun 10</div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <button id="btn-geolocation" class="btn-location glass-btn" aria-label="Get My Location">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>My Location</span>
+                </button>
+                <button id="btn-theme-toggle" class="btn-theme-toggle glass-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon theme-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Offline Banner -->
+        <div id="offline-banner" class="offline-banner glass-card hidden">
+            <i class="fa-solid fa-wifi-slash"></i>
+            <span>You are currently offline. Viewing cached weather data.</span>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- Left Column: Search, Favorites, Main Card, Forecast -->
+            <section class="content-left">
+                <!-- Search Section -->
+                <div class="search-container glass-card">
+                    <div class="search-bar-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search any city..." autocomplete="off">
+                        <button id="btn-voice-search" class="btn-voice glass-btn" title="Voice Search">
+                            <i class="fa-solid fa-microphone" id="mic-icon"></i>
+                        </button>
+                        <button id="btn-search" class="btn-search">Search</button>
+                    </div>
+                    <!-- Auto Suggestions List -->
+                    <div id="suggestions-box" class="suggestions-box hidden"></div>
+                </div>
+
+                <!-- Favorites Quick-Access Bar -->
+                <div class="favorites-bar glass-card">
+                    <div class="favorites-header">
+                        <i class="fa-regular fa-star"></i>
+                        <span>Favorite Cities</span>
+                    </div>
+                    <div id="favorites-list" class="favorites-list">
+                        <!-- Favorite City Badges inserted via JS -->
+                        <p class="no-favorites">No favorites saved yet.</p>
+                    </div>
+                </div>
+
+                <!-- Main Weather Display Card -->
+                <div class="main-weather-wrapper">
+                    <div id="main-weather-card" class="main-weather-card glass-card clickable-card">
+                        <!-- Glass Shine Effect Overlay -->
+                        <div class="glass-shine"></div>
+
+                        <div class="card-header-row">
+                            <div class="city-info">
+                                <h2 id="weather-city">Paris</h2>
+                                <span id="weather-country" class="country-badge">FR</span>
+                                <button id="btn-favorite-toggle" class="btn-fav-toggle" aria-label="Favorite City"
+                                    title="Save City to Favorites">
+                                    <i class="fa-regular fa-star"></i>
+                                </button>
+                            </div>
+                            <div class="live-badge">
+                                <span class="pulse-dot"></span>
+                                <span>LIVE</span>
+                            </div>
+                        </div>
+
+                        <div class="weather-body-row">
+                            <div class="weather-temp-block">
+                                <h1 id="weather-temp">13°C</h1>
+                                <div class="weather-condition-text" id="weather-condition">Overcast</div>
+                                <div class="weather-temp-range">
+                                    <span id="weather-high"><i class="fa-solid fa-arrow-up"></i> H: 19°</span>
+                                    <span id="weather-low"><i class="fa-solid fa-arrow-down"></i> L: 13°</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon-block">
+                                <div id="weather-icon-container" class="floating-icon">
+                                    <i class="fa-solid fa-cloud weather-main-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="click-details-prompt">
+                            <i class="fa-solid fa-circle-info"></i> Click card for detailed metrics, Sunrise/Sunset &
+                            AQI
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5-Day Forecast Card -->
+                <div class="forecast-container glass-card">
+                    <h3 class="section-title"><i class="fa-regular fa-calendar-days"></i> 5-Day Forecast</h3>
+                    <div class="forecast-grid" id="forecast-grid">
+                        <!-- 5 items will be dynamically generated by Javascript -->
+                        <!-- Skeleton Loader Placeholders -->
+                        <div class="forecast-card-skeleton"></div>
+                        <div class="forecast-card-skeleton"></div>
+                        <div class="forecast-card-skeleton"></div>
+                        <div class="forecast-card-skeleton"></div>
+                        <div class="forecast-card-skeleton"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Metrics, Charts, Interactive Map -->
+            <section class="content-right">
+
+                <!-- Weather Metrics Panel Grid -->
+                <div class="metrics-panel-container">
+                    <h3 class="section-title"><i class="fa-solid fa-chart-simple"></i> Weather Metrics</h3>
+                    <div class="metrics-grid">
+
+                        <!-- Feels Like Card -->
+                        <div class="metric-card glass-card">
+                            <div class="metric-icon-box feels-like-bg">
+                                <i class="fa-solid fa-temperature-half"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-label">Feels Like</span>
+                                <span class="metric-value" id="metric-feels-like">12°C</span>
+                            </div>
+                        </div>
+
+                        <!-- Humidity Card -->
+                        <div class="metric-card glass-card">
+                            <div class="metric-icon-box humidity-bg">
+                                <i class="fa-solid fa-droplet"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-label">Humidity</span>
+                                <span class="metric-value" id="metric-humidity">74%</span>
+                            </div>
+                        </div>
+
+                        <!-- Wind Speed Card -->
+                        <div class="metric-card glass-card">
+                            <div class="metric-icon-box wind-bg">
+                                <i class="fa-solid fa-wind"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-label">Wind Speed</span>
+                                <span class="metric-value" id="metric-wind">8 km/h</span>
+                            </div>
+                        </div>
+
+                        <!-- Rain/Snow Card -->
+                        <div class="metric-card glass-card">
+                            <div class="metric-icon-box rain-bg">
+                                <i class="fa-solid fa-cloud-showers-heavy"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-label">Precipitation</span>
+                                <span class="metric-value" id="metric-precipitation">0 mm</span>
+                            </div>
+                        </div>
+
+                        <!-- Cloud Cover Card -->
+                        <div class="metric-card glass-card">
+                            <div class="metric-icon-box cloud-bg">
+                                <i class="fa-solid fa-cloud"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-label">Cloud Cover</span>
+                                <span class="metric-value" id="metric-cloud-cover">91%</span>
+                            </div>
+                        </div>
+
+                        <!-- UV Index Card -->
+                        <div class="metric-card glass-card">
+                            <div class="metric-icon-box uv-bg">
+                                <i class="fa-solid fa-sun"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-label">UV Index</span>
+                                <span class="metric-value" id="metric-uv-index">Moderate (5)</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Charts Card -->
+                <div class="charts-container glass-card">
+                    <div class="chart-header">
+                        <h3 class="section-title"><i class="fa-solid fa-chart-line"></i> 24h Trends</h3>
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" data-tab="temp">Temp</button>
+                            <button class="chart-tab" data-tab="humidity">Humidity</button>
+                            <button class="chart-tab" data-tab="wind">Wind</button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Weather Map Card -->
+                <div class="map-container glass-card">
+                    <div class="map-header">
+                        <h3 class="section-title"><i class="fa-solid fa-map-location-dot"></i> Interactive Map</h3>
+                        <div class="map-layers">
+                            <button class="map-layer-btn active" data-layer="osm">Terrain</button>
+                            <button class="map-layer-btn" data-layer="temp">Temp Overlay</button>
+                            <button class="map-layer-btn" data-layer="clouds">Clouds Overlay</button>
+                        </div>
+                    </div>
+                    <div class="map-body-wrapper">
+                        <div id="weather-map"></div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- Global Loading Spinner Overlay -->
+        <div id="loading-overlay" class="loading-overlay hidden">
+            <div class="spinner-box glass-card">
+                <div class="pulse-ring"></div>
+                <div class="spinner-logo">
+                    <i class="fa-solid fa-cloud-sun-rain logo-icon spin"></i>
+                    <span>SkyFlow</span>
+                </div>
+                <p class="loading-message">Fetching real-time weather...</p>
+            </div>
+        </div>
+
+        <!-- Error Alert Card Overlay -->
+        <div id="error-overlay" class="error-overlay hidden">
+            <div class="error-box glass-card">
+                <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                <h4 id="error-title">Search Failed</h4>
+                <p id="error-message">City could not be found. Please check spelling and try again.</p>
+                <button id="btn-error-close" class="btn-error-close">Dismiss</button>
+            </div>
+        </div>
+
+        <!-- Weather Details Modal -->
+        <div id="details-modal" class="modal-overlay hidden">
+            <div class="modal-card glass-card">
+                <!-- Close Button -->
+                <button id="btn-modal-close" class="modal-close-btn" aria-label="Close Modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <div class="modal-header">
+                    <div class="modal-title-block">
+                        <h2 id="modal-city-name">Paris, FR</h2>
+                        <span class="modal-subtitle">Detailed Atmospheric Metrics</span>
+                    </div>
+                </div>
+
+                <div class="modal-body">
+                    <!-- Sunrise/Sunset Card Block -->
+                    <div class="modal-section sunrise-sunset-block glass-card">
+                        <div class="sun-metric">
+                            <i class="fa-solid fa-sun-plant-wilt sun-icon sunrise"></i>
+                            <div class="sun-info">
+                                <span class="sun-label">Sunrise</span>
+                                <span id="modal-sunrise" class="sun-val">05:43 AM</span>
+                            </div>
+                        </div>
+                        <div class="sun-metric">
+                            <i class="fa-solid fa-sunset sun-icon sunset"></i>
+                            <div class="sun-info">
+                                <span class="sun-label">Sunset</span>
+                                <span id="modal-sunset" class="sun-val">09:12 PM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Metrics Grid -->
+                    <div class="modal-metrics-grid">
+                        <div class="modal-metric-item glass-card">
+                            <div class="m-icon-box"><i class="fa-solid fa-gauge"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Barometric Pressure</span>
+                                <span id="modal-pressure" class="m-val">1012 hPa</span>
+                            </div>
+                        </div>
+
+                        <div class="modal-metric-item glass-card">
+                            <div class="m-icon-box"><i class="fa-solid fa-eye"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Visibility</span>
+                                <span id="modal-visibility" class="m-val">10 km</span>
+                            </div>
+                        </div>
+
+                        <div class="modal-metric-item glass-card">
+                            <div class="m-icon-box"><i class="fa-solid fa-droplet"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Dew Point</span>
+                                <span id="modal-dewpoint" class="m-val">9°C</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Air Quality Index Section -->
+                    <div class="modal-section aq-section glass-card">
+                        <div class="aq-header">
+                            <h3 class="aq-title"><i class="fa-solid fa-wind"></i> Air Quality Index (AQI)</h3>
+                            <span id="modal-aqi-badge" class="aqi-badge aqi-good">Good (1)</span>
+                        </div>
+
+                        <div class="aqi-meter-wrapper">
+                            <div class="aqi-progress-bar">
+                                <div id="aqi-bar-fill" class="aqi-bar-fill" style="width: 20%"></div>
+                            </div>
+                            <div class="aqi-labels">
+                                <span>Good</span>
+                                <span>Fair</span>
+                                <span>Moderate</span>
+                                <span>Poor</span>
+                                <span>Very Poor</span>
+                            </div>
+                        </div>
+
+                        <div class="pollutant-grid">
+                            <div class="pollutant-card">
+                                <span class="p-name">PM2.5</span>
+                                <span id="modal-pm25" class="p-value">4.2 µg/m³</span>
+                            </div>
+                            <div class="pollutant-card">
+                                <span class="p-name">PM10</span>
+                                <span id="modal-pm10" class="p-value">12.5 µg/m³</span>
+                            </div>
+                            <div class="pollutant-card">
+                                <span class="p-name">NO₂</span>
+                                <span id="modal-no2" class="p-value">14.1 µg/m³</span>
+                            </div>
+                            <div class="pollutant-card">
+                                <span class="p-name">O₃</span>
+                                <span id="modal-o3" class="p-value">52.8 µg/m³</span>
+                            </div>
+                            <div class="pollutant-card">
+                                <span class="p-name">CO</span>
+                                <span id="modal-co" class="p-value">220 µg/m³</span>
+                            </div>
+                            <div class="pollutant-card">
+                                <span class="p-name">SO₂</span>
+                                <span id="modal-so2" class="p-value">1.8 µg/m³</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Premium Footer -->
+        <footer class="app-footer">
+            <p>Designed and Developed by Srinidhi</p>
+            <p class="footer-powered">Sky Weather Dashboard</p>
+        </footer>
+
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Main JavaScript File -->
+    <script src="script.js"></script>
+</body>
+
+</html>

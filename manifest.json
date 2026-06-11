@@ -1,0 +1,22 @@
+{
+  "name": "SkyFlow Weather Dashboard",
+  "short_name": "SkyFlow",
+  "description": "A premium glassmorphic weather dashboard application providing real-time weather details, 5-day forecasts, and trends.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
